@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Check the files coding agents read: .agents/workspace.md, the skills under
-// .agents/skills and the .claude/skills link to them.
+// .agents/skills, the .claude/skills link to them and the stories of src/components.
 // Usage: node scripts/check-agents.mjs [repo-dir]
 import fs from 'node:fs'
 import path from 'node:path'
@@ -66,6 +66,24 @@ try {
   linked = null
 }
 if (linked !== target) problems.push(`${link}: must be a symlink to ${target}`)
+
+const withoutStory = [
+  'RootErrorBoundary.tsx',
+  'native-only-animated-view.tsx',
+  'usage-data-toggle.tsx',
+]
+const componentsDir = path.join(root, 'src', 'components')
+const componentFiles = fs.existsSync(componentsDir)
+  ? fs.readdirSync(componentsDir, { recursive: true })
+  : []
+for (const file of componentFiles) {
+  if (!file.endsWith('.tsx') || file.endsWith('.stories.tsx')) continue
+  const story = file.replace(/\.tsx$/, '.stories.tsx')
+  if (componentFiles.includes(story) || withoutStory.includes(path.basename(file))) continue
+  problems.push(
+    `${path.join(componentsDir, file)}: no story, so agents cannot look it up; add ${path.basename(story)} next to it`,
+  )
+}
 
 if (problems.length > 0) {
   for (const problem of problems) console.error(problem)
