@@ -30,6 +30,7 @@
     "vitest.config.ts",
     "playwright.config.ts",
     "pwa-assets.config.ts",
+    ".storybook/main.ts",
     "e2e"
   ]
 }

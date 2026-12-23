@@ -7,7 +7,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'src/contracts', 'coverage'] },
+  { ignores: ['dist', 'node_modules', 'src/contracts', 'coverage', 'storybook-static'] },
 
   {
     files: ['**/*.{ts,tsx}'],
@@ -55,6 +55,11 @@ export default tseslint.config(
       'react-refresh/only-export-components': 'off',
       'jsx-a11y/label-has-associated-control': 'off',
     },
+  },
+
+  {
+    files: ['**/*.stories.tsx', '.storybook/*.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
 
   {
