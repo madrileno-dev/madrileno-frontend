@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/sonner'
 
 /**
- * The result of an action, through toast from sonner. Toaster is already mounted
- * in App. When data failed to load use ErrorState.
+ * The result of an action: call toast from sonner. If data failed to load use
+ * ErrorState. Toaster is already mounted in App.
  */
 const meta = preview.meta({ component: Toaster })
 

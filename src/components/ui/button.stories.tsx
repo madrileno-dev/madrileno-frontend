@@ -2,10 +2,7 @@ import { PlusIcon } from 'lucide-react'
 import preview from '../../../.storybook/preview'
 import { Button } from '@/components/ui/button'
 
-/**
- * Starts an action. To go to another page use TextLink, or a router Link with
- * buttonVariants when it must look like a button.
- */
+/** Starts an action. To open a page use TextLink, or a Link styled with buttonVariants. */
 const meta = preview.meta({ component: Button, args: { children: 'Save' } })
 
 export const Default = meta.story()

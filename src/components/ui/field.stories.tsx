@@ -3,8 +3,8 @@ import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui
 import { Input } from '@/components/ui/input'
 
 /**
- * Label, control and error of one form input. Every input goes in a Field.
- * FieldError alone shows an error about the whole form.
+ * Label, control and error of a form input. FieldError alone: an error of the
+ * whole form. Every input goes in a Field.
  */
 const meta = preview.meta({
   component: Field,
