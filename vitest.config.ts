@@ -22,6 +22,7 @@ export default defineConfig((env) =>
         {
           extends: true,
           plugins: [storybookTest({ configDir: path.join(import.meta.dirname, '.storybook') })],
+          optimizeDeps: { force: true },
           test: {
             name: 'storybook',
             browser: {
