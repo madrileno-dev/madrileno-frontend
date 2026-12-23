@@ -230,6 +230,10 @@ Deliberate tradeoffs — accept or change them before shipping:
   pages, state) — `auth` is one, `auctions` is the deletable demo. The shell
   (`src/app/`, `src/api/`, `src/observability/`) stays feature-free; `init-project`
   strips only the `auctions` feature, so `auth` survives.
+- **Shared components**: they live in `src/components/`, each with stories that
+  say when to use it. Coding agents look them up with `storybook tools docs`
+  before they write UI, and CI renders every story in Chromium with accessibility
+  checks (`test:stories`; run `pnpm exec playwright install chromium` once).
 - **MSW handlers are typed against the contract** — the frontend's echo of the
   backend's router specs.
 
@@ -246,17 +250,19 @@ typed client, routing, tests, SSR opt-in. After running the backend's own
 
 ## Scripts
 
-| Script                                   | What                                                                                          |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `dev` / `build` / `preview`              | SPA (default)                                                                                 |
-| `dev:ssr` / `build:ssr` / `preview:ssr`  | SSR opt-in                                                                                    |
-| `typecheck` / `lint` / `format` / `test` | the gate (all run in CI)                                                                      |
-| `e2e` / `e2e:prod`                       | Playwright smoke vs the dev / built production SSR server (needs the live backend; not in CI) |
-| `smoke:docker`                           | build + run the SSR image, verify healthz, SSR HTML and the container healthcheck             |
-| `sync-contracts`                         | vendor the backend-generated contract                                                         |
-| `check-agents`                           | check the agent skills, `.agents/workspace.md` and the `.claude/skills` link                  |
-| `generate-pwa-assets`                    | rasterize `public/pwa-icon.svg` into the PWA icon PNGs (also runs in `build`)                 |
-| `init-project`                           | strip the demo for a fresh project                                                            |
+| Script                                   | What                                                                                                                  |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `dev` / `build` / `preview`              | SPA (default)                                                                                                         |
+| `dev:ssr` / `build:ssr` / `preview:ssr`  | SSR opt-in                                                                                                            |
+| `typecheck` / `lint` / `format` / `test` | the gate (all run in CI)                                                                                              |
+| `e2e` / `e2e:prod`                       | Playwright smoke vs the dev / built production SSR server (needs the live backend; not in CI)                         |
+| `storybook`                              | browse the shared components on http://localhost:6006                                                                 |
+| `test:stories`                           | render and check every story in Chromium (runs in CI)                                                                 |
+| `smoke:docker`                           | build + run the SSR image, verify healthz, SSR HTML and the container healthcheck                                     |
+| `sync-contracts`                         | vendor the backend-generated contract                                                                                 |
+| `check-agents`                           | check the agent skills, `.agents/workspace.md`, the `.claude/skills` link and that every shared component has a story |
+| `generate-pwa-assets`                    | rasterize `public/pwa-icon.svg` into the PWA icon PNGs (also runs in `build`)                                         |
+| `init-project`                           | strip the demo for a fresh project                                                                                    |
 
 ## License
 
