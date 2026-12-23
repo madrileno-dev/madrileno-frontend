@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { client } from '@/api/orpc'
 import { problemFrom, type Problem } from '@/api/problem'
 import { tokenStore } from '@/features/auth/tokenStore'
+import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -46,12 +47,10 @@ export function LoginPage() {
   return (
     <section className="mx-auto flex max-w-sm flex-col gap-6 py-12">
       <title>{t('pageTitle')}</title>
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{t('heading')}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t.rich('hint', { code: (chunks) => <code>{chunks}</code> })}
-        </p>
-      </header>
+      <PageHeader
+        title={t('heading')}
+        description={t.rich('hint', { code: (chunks) => <code>{chunks}</code> })}
+      />
 
       <form onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-4">
         <Field data-invalid={errors.email !== undefined}>
@@ -68,10 +67,10 @@ export function LoginPage() {
         </Field>
 
         {problem && (
-          <p className="text-sm text-destructive" role="alert">
+          <FieldError>
             {problem.title}
             {problem.detail != null ? ` — ${problem.detail}` : ''}
-          </p>
+          </FieldError>
         )}
 
         <Button type="submit" disabled={isSubmitting}>

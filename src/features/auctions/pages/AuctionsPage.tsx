@@ -1,10 +1,15 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
 import { useInstantFormatter } from '@/api/datetime'
 import { usePriceFormatter } from '@/features/auctions/format'
 import { PAGE_SIZE, useAuctionsPage, type AuctionSummary } from '@/features/auctions/queries'
 import { useAuctionLabels } from '@/features/auctions/labels'
+import { EmptyState } from '@/components/empty-state'
+import { ErrorState } from '@/components/error-state'
+import { LoadingState } from '@/components/loading-state'
+import { PageHeader } from '@/components/page-header'
+import { StaleNotice } from '@/components/stale-notice'
+import { TextLink } from '@/components/text-link'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -19,13 +24,10 @@ function AuctionCard({ auction }: { auction: AuctionSummary }) {
       <Card className="h-full">
         <CardHeader>
           <CardTitle>
-            <Link
-              to={`/auctions/${auction.id}`}
-              className="text-primary underline-offset-4 hover:underline"
-            >
+            <TextLink to={`/auctions/${auction.id}`}>
               {auction.wineName}
               {auction.vintage != null ? ` ${String(auction.vintage)}` : ''}
-            </Link>
+            </TextLink>
           </CardTitle>
           <CardAction>
             <Badge variant={auction.status === 'Open' ? 'default' : 'secondary'}>
@@ -53,14 +55,14 @@ function AuctionCard({ auction }: { auction: AuctionSummary }) {
 export function AuctionsPage() {
   const t = useTranslations('auction')
   const [offset, setOffset] = useState(0)
-  const { data: page, isPending, isLoadingError, isRefetchError } = useAuctionsPage(offset)
+  const { data: page, isPending, isLoadingError, isRefetchError, refetch } = useAuctionsPage(offset)
 
   return (
     <section className="flex flex-col gap-6">
       <title>{t('listPageTitle')}</title>
-      <h1 className="text-2xl font-semibold">{t('listHeading')}</h1>
-      {isPending && <p className="text-muted-foreground">{t('loadingList')}</p>}
-      {isLoadingError && <p className="text-destructive">{t('errorList')}</p>}
+      <PageHeader title={t('listHeading')} />
+      {isPending && <LoadingState>{t('loadingList')}</LoadingState>}
+      {isLoadingError && <ErrorState message={t('errorList')} onRetry={() => void refetch()} />}
       {isLoadingError && offset > 0 && (
         <Button
           variant="outline"
@@ -71,14 +73,10 @@ export function AuctionsPage() {
           {t('prev')}
         </Button>
       )}
-      {isRefetchError && (
-        <p role="status" className="text-sm text-destructive">
-          {t('listStale')}
-        </p>
-      )}
+      {isRefetchError && <StaleNotice>{t('listStale')}</StaleNotice>}
       {page &&
         (page.items.length === 0 ? (
-          <p className="text-muted-foreground">{t('empty')}</p>
+          <EmptyState title={t('empty')} />
         ) : (
           <>
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
