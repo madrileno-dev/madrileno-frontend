@@ -18,17 +18,19 @@ description: Build or change anything the user sees in this app, such as a page,
 
 2. For each piece of the UI take the first of these that fits:
    - an existing component, with the props it has
-   - a new variant of an existing component, when the difference is visual and
-     other pages could use it
-   - a component of another feature: move the part you both need to
+   - an existing component with one more prop or variant, when that alone covers
+     the difference: another look, or a part that can be left out
+   - a component of another feature. If it shows that feature's data, import it
+     from there. Otherwise move the part you both need to
      `src/components/` and use it in both places
    - a shadcn primitive: `yes n | pnpm dlx shadcn@latest add <name>`, which keeps
      the files you already have. If the new file imports `cn` from the package
      `cn`, import it from `@/lib/utils` instead and `pnpm remove cn`
    - a new component in `src/features/<feature>/`
 
-   Don't add a prop that only one caller needs: two similar components are
-   better than one that serves everybody.
+   Don't copy a component to change one thing in it. Write a second one when the
+   two differ in structure or behaviour, so that sharing would take several props
+   that only one caller uses.
 
 3. In a page, use Tailwind for layout (`flex`, `grid`, `gap-*`). Colours, type
    and borders come from components, or from the theme's tokens
