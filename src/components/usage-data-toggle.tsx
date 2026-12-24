@@ -1,3 +1,4 @@
+/** Shows and changes the consent to usage data. Already in the footer. */
 import { useSyncExternalStore } from 'react'
 import { useTranslations } from 'use-intl'
 import { useHydrated } from '@/api/hydration'

@@ -35,7 +35,8 @@
   },
   "error": {
     "heading": "Something went wrong",
-    "back": "Back to start"
+    "back": "Back to start",
+    "retry": "Try again"
   },
   "pwa": {
     "updateAvailable": "A new version is available.",

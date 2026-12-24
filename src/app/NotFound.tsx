@@ -1,17 +1,16 @@
-import { Link } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
+import { PageHeader } from '@/components/page-header'
+import { TextLink } from '@/components/text-link'
 
 export function NotFound() {
   const t = useTranslations('notFound')
   return (
     <section className="flex flex-col gap-4">
       <title>{t('pageTitle')}</title>
-      <h1 className="text-2xl font-semibold">{t('heading')}</h1>
+      <PageHeader title={t('heading')} />
       <p className="text-muted-foreground">
         {t('body')}
-        <Link to="/" className="text-primary underline-offset-4 hover:underline">
-          {t('link')}
-        </Link>
+        <TextLink to="/">{t('link')}</TextLink>
       </p>
     </section>
   )

@@ -2,3 +2,4 @@ dist
 node_modules
 src/contracts
 pnpm-lock.yaml
+COMPONENTS.md

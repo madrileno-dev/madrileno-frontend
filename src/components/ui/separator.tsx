@@ -1,3 +1,4 @@
+/** A line between groups of content. For space alone use gap classes. */
 'use client'
 
 import { Separator as SeparatorPrimitive } from '@base-ui/react/separator'

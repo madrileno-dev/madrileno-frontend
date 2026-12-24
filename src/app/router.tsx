@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useRoutes, type RouteObject } from 'react-router-dom'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { NotFound } from './NotFound'
@@ -13,6 +14,18 @@ const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
   { path: '*', element: <NotFound /> },
 ]
+
+if (import.meta.env.DEV) {
+  const ComponentsPage = lazy(() => import('./ComponentsPage'))
+  routes.push({
+    path: '/dev/components',
+    element: (
+      <Suspense>
+        <ComponentsPage />
+      </Suspense>
+    ),
+  })
+}
 
 export function AppRoutes() {
   return useRoutes(routes)

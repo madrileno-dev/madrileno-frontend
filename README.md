@@ -230,6 +230,12 @@ Deliberate tradeoffs — accept or change them before shipping:
   pages, state) — `auth` is one, `auctions` is the deletable demo. The shell
   (`src/app/`, `src/api/`, `src/observability/`) stays feature-free; `init-project`
   strips only the `auctions` feature, so `auth` survives.
+- **Shared components**: they live in `src/components/`. Each file starts with a
+  comment that says when to use it, and `COMPONENTS.md` collects those comments:
+  coding agents read it before they write UI, and `check-agents` fails when it is
+  out of date. `pnpm run dev` shows the components on `/dev/components`, which a
+  production build leaves out; CI checks that page's accessibility in light and
+  dark mode (`e2e/components.spec.ts`).
 - **MSW handlers are typed against the contract** — the frontend's echo of the
   backend's router specs.
 
@@ -246,17 +252,18 @@ typed client, routing, tests, SSR opt-in. After running the backend's own
 
 ## Scripts
 
-| Script                                   | What                                                                                          |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `dev` / `build` / `preview`              | SPA (default)                                                                                 |
-| `dev:ssr` / `build:ssr` / `preview:ssr`  | SSR opt-in                                                                                    |
-| `typecheck` / `lint` / `format` / `test` | the gate (all run in CI)                                                                      |
-| `e2e` / `e2e:prod`                       | Playwright smoke vs the dev / built production SSR server (needs the live backend; not in CI) |
-| `smoke:docker`                           | build + run the SSR image, verify healthz, SSR HTML and the container healthcheck             |
-| `sync-contracts`                         | vendor the backend-generated contract                                                         |
-| `check-agents`                           | check the agent skills, `.agents/workspace.md` and the `.claude/skills` link                  |
-| `generate-pwa-assets`                    | rasterize `public/pwa-icon.svg` into the PWA icon PNGs (also runs in `build`)                 |
-| `init-project`                           | strip the demo for a fresh project                                                            |
+| Script                                   | What                                                                                                       |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `dev` / `build` / `preview`              | SPA (default)                                                                                              |
+| `dev:ssr` / `build:ssr` / `preview:ssr`  | SSR opt-in                                                                                                 |
+| `typecheck` / `lint` / `format` / `test` | the gate (all run in CI)                                                                                   |
+| `e2e` / `e2e:prod`                       | Playwright vs the dev / built production SSR server (`auctions.spec.ts` needs the live backend; not in CI) |
+| `smoke:docker`                           | build + run the SSR image, verify healthz, SSR HTML and the container healthcheck                          |
+| `sync-contracts`                         | vendor the backend-generated contract                                                                      |
+| `list-components`                        | write `COMPONENTS.md` from the comments in `src/components/`                                               |
+| `check-agents`                           | check the agent skills, `.agents/workspace.md`, the `.claude/skills` link and `COMPONENTS.md`              |
+| `generate-pwa-assets`                    | rasterize `public/pwa-icon.svg` into the PWA icon PNGs (also runs in `build`)                              |
+| `init-project`                           | strip the demo for a fresh project                                                                         |
 
 ## License
 

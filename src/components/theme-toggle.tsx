@@ -1,3 +1,4 @@
+/** The light, dark and system switch. Already in the header. */
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { useTranslations } from 'use-intl'
 import { useTheme } from '@/components/theme'

@@ -27,7 +27,10 @@ jobs:
       # The demo-agnostic shell smoke needs no backend: '/' streams with the
       # prefetch failure swallowed, so SSR + hydration wiring is still exercised.
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm exec playwright test e2e/smoke.spec.ts
+      - run: pnpm exec playwright test e2e/smoke.spec.ts e2e/components.spec.ts
+      - run: pnpm exec playwright test e2e/smoke.spec.ts e2e/components.spec.ts
+        env:
+          E2E_PROD: '1'
 
   # The post-init shell must stay green: run init-project on the workspace
   # (throwaway in CI) and put the slimmed tree through the same gate.
@@ -51,7 +54,7 @@ jobs:
       - run: pnpm run test
       - run: pnpm run build
       - run: pnpm run build:ssr
-      # Only the shell smoke survives init (auctions.spec.ts is deleted); it
-      # runs backend-free, so the post-init e2e promise is gated here.
+      # auctions.spec.ts is deleted; the specs that survive init run
+      # backend-free, so the post-init e2e promise is gated here.
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm exec playwright test

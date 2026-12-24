@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 import { z } from 'zod'
@@ -17,6 +17,12 @@ import {
   type Auction,
   type PlaceBidError,
 } from '@/features/auctions/queries'
+import { EmptyState } from '@/components/empty-state'
+import { ErrorState } from '@/components/error-state'
+import { LoadingState } from '@/components/loading-state'
+import { PageHeader } from '@/components/page-header'
+import { StaleNotice } from '@/components/stale-notice'
+import { TextLink } from '@/components/text-link'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
@@ -74,9 +80,7 @@ function PlaceBidForm({ auction }: { auction: Auction }) {
   if (tokens === null) {
     return (
       <p className="text-sm text-muted-foreground">
-        <Link to="/login" className="text-primary underline-offset-4 hover:underline">
-          {tNav('logIn')}
-        </Link>
+        <TextLink to="/login">{tNav('logIn')}</TextLink>
         {t('bidLoginSuffix')}
       </p>
     )
@@ -136,13 +140,13 @@ function BidHistory({ auctionId }: { auctionId: string }) {
   } = useBids(auctionId)
   const formatInstant = useInstantFormatter()
   const price = usePriceFormatter()
-  if (isPending) return <p className="text-muted-foreground">{t('bidLoading')}</p>
-  if (isLoadingError) return <p className="text-destructive">{t('bidError')}</p>
+  if (isPending) return <LoadingState>{t('bidLoading')}</LoadingState>
+  if (isLoadingError) return <ErrorState message={t('bidError')} onRetry={() => void refetch()} />
   const bids = data.pages.flatMap((page) => page.items)
   return (
     <div className="flex flex-col gap-3">
       {bids.length === 0 ? (
-        <p className="text-muted-foreground">{t('bidNone')}</p>
+        <EmptyState title={t('bidNone')} />
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {bids.map((bid) => (
@@ -156,11 +160,7 @@ function BidHistory({ auctionId }: { auctionId: string }) {
           ))}
         </ul>
       )}
-      {isError && (
-        <p role="status" className="text-sm text-destructive">
-          {t('bidStale')}
-        </p>
-      )}
+      {isError && <StaleNotice>{t('bidStale')}</StaleNotice>}
       {hasNextPage && (
         <Button
           variant="outline"
@@ -181,47 +181,56 @@ export function AuctionDetailPage() {
   const { auctionId } = useParams()
   // The '/auctions/:auctionId' route guarantees the param; guarding here keeps
   // the query below from ever firing with a bogus id.
-  if (auctionId === undefined) return <p className="text-destructive">{t('missingId')}</p>
+  if (auctionId === undefined) return <ErrorState message={t('missingId')} />
   return <AuctionDetail auctionId={auctionId} />
 }
 
 function AuctionDetail({ auctionId }: { auctionId: string }) {
   const t = useTranslations('auction')
-  const { data: auction, isPending, isLoadingError, isRefetchError } = useAuction(auctionId)
+  const {
+    data: auction,
+    isPending,
+    isLoadingError,
+    isRefetchError,
+    refetch,
+  } = useAuction(auctionId)
   const formatInstant = useInstantFormatter()
   const price = usePriceFormatter()
   const label = useAuctionLabels()
 
-  if (isPending) return <p className="text-muted-foreground">{t('detailLoading')}</p>
-  if (isLoadingError) return <p className="text-destructive">{t('detailError')}</p>
+  if (isPending) return <LoadingState>{t('detailLoading')}</LoadingState>
+  if (isLoadingError)
+    return <ErrorState message={t('detailError')} onRetry={() => void refetch()} />
 
   return (
     <section className="flex flex-col gap-4">
       <title>{`${auction.wineName} — madrileno`}</title>
       <p>
-        <Link to="/" className="text-sm text-primary underline-offset-4 hover:underline">
+        <TextLink to="/" className="text-sm">
           {t('detailBack')}
-        </Link>
+        </TextLink>
       </p>
-      <div className="flex items-start justify-between gap-3">
-        <h1 className="text-2xl font-semibold">
-          {auction.wineName}
-          {auction.vintage != null ? ` ${String(auction.vintage)}` : ''}
-        </h1>
-        <Badge variant={auction.status === 'Open' ? 'default' : 'secondary'}>
-          {label.status(auction.status)}
-        </Badge>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        {label.color(auction.color)} · {auction.region} · {auction.appellation} ·{' '}
-        {auction.producerName} · {auction.bottleCount}× {label.bottleSize(auction.bottleSize)}
-      </p>
+      <PageHeader
+        title={
+          <>
+            {auction.wineName}
+            {auction.vintage != null ? ` ${String(auction.vintage)}` : ''}
+          </>
+        }
+        description={
+          <>
+            {label.color(auction.color)} · {auction.region} · {auction.appellation} ·{' '}
+            {auction.producerName} · {auction.bottleCount}× {label.bottleSize(auction.bottleSize)}
+          </>
+        }
+        action={
+          <Badge variant={auction.status === 'Open' ? 'default' : 'secondary'}>
+            {label.status(auction.status)}
+          </Badge>
+        }
+      />
       {auction.description != null && <p>{auction.description}</p>}
-      {isRefetchError && (
-        <p role="status" className="text-sm text-destructive">
-          {t('detailStale')}
-        </p>
-      )}
+      {isRefetchError && <StaleNotice>{t('detailStale')}</StaleNotice>}
       <p>
         <strong className="text-lg">{price(auction.currentPrice, auction.currency)}</strong>
         <span className="text-sm text-muted-foreground">
@@ -232,8 +241,16 @@ function AuctionDetail({ auctionId }: { auctionId: string }) {
         </span>
       </p>
       <PlaceBidForm auction={auction} />
-      <h2 className="mt-2 text-lg font-semibold">{t('bidHistory')}</h2>
-      <BidHistory auctionId={auction.id} />
+      <section
+        aria-labelledby="bid-history"
+        tabIndex={-1}
+        className="mt-2 flex flex-col gap-4 outline-none"
+      >
+        <h2 id="bid-history" className="text-lg font-semibold">
+          {t('bidHistory')}
+        </h2>
+        <BidHistory auctionId={auction.id} />
+      </section>
     </section>
   )
 }

@@ -1,13 +1,11 @@
-import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen } from '@testing-library/react'
+import { focusManager } from '@tanstack/react-query'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { tokenStore } from '@/features/auth/tokenStore'
-import { App } from '@/app/App'
-import { LocaleProvider } from '@/i18n/LocaleProvider'
 import { server } from '../../mswServer'
+import { renderApp } from '../../renderApp'
 import {
   AUCTION_ID,
   auctionFixture,
@@ -17,19 +15,6 @@ import {
   detailHandler,
   listHandler,
 } from './mocks'
-
-function renderApp(path: string) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[path]}>
-        <LocaleProvider>
-          <App />
-        </LocaleProvider>
-      </MemoryRouter>
-    </QueryClientProvider>,
-  )
-}
 
 describe('auctions list', () => {
   it("renders the list on '/'", async () => {
@@ -70,7 +55,7 @@ describe('auctions list', () => {
         focusManager.setFocused(true)
       })
 
-      expect(await screen.findByText(/couldn’t refresh the auctions/i)).toBeInTheDocument()
+      expect(await screen.findByRole('status')).toHaveTextContent(/couldn’t refresh the auctions/i)
       expect(screen.getByText(/Château Margaux 2015/)).toBeInTheDocument()
       expect(screen.queryByText(/couldn’t load auctions/i)).not.toBeInTheDocument()
     } finally {
@@ -91,15 +76,100 @@ describe('auctions list', () => {
     expect(await screen.findByText(/Château Margaux 2015/)).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: /next/i }))
-    expect(await screen.findByText(/couldn’t load auctions/i)).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(/couldn’t load auctions/i)
     await userEvent.click(screen.getByRole('button', { name: /previous/i }))
 
     expect(await screen.findByText(/Château Margaux 2015/)).toBeInTheDocument()
     expect(screen.queryByText(/couldn’t load auctions/i)).not.toBeInTheDocument()
   })
+
+  it('loads the list again on request, also after a second failure', async () => {
+    let requests = 0
+    server.use(
+      http.get('*/v1/auctions', () => {
+        requests += 1
+        return requests <= 2
+          ? HttpResponse.json({ status: 503 }, { status: 503 })
+          : HttpResponse.json(auctionsPageFixture)
+      }),
+    )
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+    await waitFor(() => expect(requests).toBe(2))
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText(/Château Margaux 2015/)).toBeInTheDocument()
+  })
+
+  it('loads the page that failed again, not the first one', async () => {
+    let failed = false
+    server.use(
+      http.get('*/v1/auctions', ({ request }) => {
+        if (new URL(request.url).searchParams.get('offset') === '0')
+          return HttpResponse.json({ ...auctionsPageFixture, total: 13 })
+        if (!failed) {
+          failed = true
+          return HttpResponse.json({ status: 503 }, { status: 503 })
+        }
+        return HttpResponse.json({ ...auctionsPageFixture, offset: 12, total: 13 })
+      }),
+    )
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: /next/i }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText('13–13 of 13')).toBeInTheDocument()
+  })
 })
 
 describe('auction detail', () => {
+  it('loads the auction again on request', async () => {
+    let failed = false
+    server.use(
+      http.get(`*/v1/auctions/${AUCTION_ID}`, () => {
+        if (!failed) {
+          failed = true
+          return HttpResponse.json({ status: 503 }, { status: 503 })
+        }
+        return HttpResponse.json(auctionFixture)
+      }),
+      http.get(`*/v1/auctions/${AUCTION_ID}/bids`, () =>
+        HttpResponse.json(bidsPageFixture([], false)),
+      ),
+    )
+    renderApp(`/auctions/${AUCTION_ID}`)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/couldn’t load this auction/i)
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Château Margaux/ }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
+  it('loads the bid history again on request', async () => {
+    let failed = false
+    server.use(
+      detailHandler,
+      http.get(`*/v1/auctions/${AUCTION_ID}/bids`, () => {
+        if (!failed) {
+          failed = true
+          return HttpResponse.json({ status: 503 }, { status: 503 })
+        }
+        return HttpResponse.json(bidsPageFixture(['019ed9bb-0000-7000-8000-000000000b01'], false))
+      }),
+    )
+    renderApp(`/auctions/${AUCTION_ID}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText(/bidder-0/)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Bid history' })).toHaveFocus()
+  })
+
   it('loads more bids via the cursor (after-id)', async () => {
     const firstPage = bidsPageFixture(
       ['019ed9bb-0000-7000-8000-000000000b01', '019ed9bb-0000-7000-8000-000000000b02'],

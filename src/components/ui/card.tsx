@@ -1,3 +1,4 @@
+/** One item of a collection, or one topic on a page. Not a wrapper for a whole page. */
 import * as React from 'react'
 
 import { cn } from '@/lib/utils'

@@ -1,3 +1,4 @@
+/** A short status or category. Not clickable; use Button for actions. */
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { cva, type VariantProps } from 'class-variance-authority'
