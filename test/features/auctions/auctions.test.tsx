@@ -55,7 +55,7 @@ describe('auctions list', () => {
         focusManager.setFocused(true)
       })
 
-      expect(await screen.findByText(/couldn’t refresh the auctions/i)).toBeInTheDocument()
+      expect(await screen.findByRole('status')).toHaveTextContent(/couldn’t refresh the auctions/i)
       expect(screen.getByText(/Château Margaux 2015/)).toBeInTheDocument()
       expect(screen.queryByText(/couldn’t load auctions/i)).not.toBeInTheDocument()
     } finally {
@@ -76,7 +76,7 @@ describe('auctions list', () => {
     expect(await screen.findByText(/Château Margaux 2015/)).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: /next/i }))
-    expect(await screen.findByText(/couldn’t load auctions/i)).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(/couldn’t load auctions/i)
     await userEvent.click(screen.getByRole('button', { name: /previous/i }))
 
     expect(await screen.findByText(/Château Margaux 2015/)).toBeInTheDocument()
@@ -125,6 +125,31 @@ describe('auctions list', () => {
 })
 
 describe('auction detail', () => {
+  it('loads the auction again on request', async () => {
+    let failed = false
+    server.use(
+      http.get(`*/v1/auctions/${AUCTION_ID}`, () => {
+        if (!failed) {
+          failed = true
+          return HttpResponse.json({ status: 503 }, { status: 503 })
+        }
+        return HttpResponse.json(auctionFixture)
+      }),
+      http.get(`*/v1/auctions/${AUCTION_ID}/bids`, () =>
+        HttpResponse.json(bidsPageFixture([], false)),
+      ),
+    )
+    renderApp(`/auctions/${AUCTION_ID}`)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/couldn’t load this auction/i)
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Château Margaux/ }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
   it('loads the bid history again on request', async () => {
     let failed = false
     server.use(
@@ -142,6 +167,7 @@ describe('auction detail', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Try again' }))
 
     expect(await screen.findByText(/bidder-0/)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Bid history' })).toHaveFocus()
   })
 
   it('loads more bids via the cursor (after-id)', async () => {

@@ -241,8 +241,16 @@ function AuctionDetail({ auctionId }: { auctionId: string }) {
         </span>
       </p>
       <PlaceBidForm auction={auction} />
-      <h2 className="mt-2 text-lg font-semibold">{t('bidHistory')}</h2>
-      <BidHistory auctionId={auction.id} />
+      <section
+        aria-labelledby="bid-history"
+        tabIndex={-1}
+        className="mt-2 flex flex-col gap-4 outline-none"
+      >
+        <h2 id="bid-history" className="text-lg font-semibold">
+          {t('bidHistory')}
+        </h2>
+        <BidHistory auctionId={auction.id} />
+      </section>
     </section>
   )
 }

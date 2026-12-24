@@ -1,5 +1,10 @@
+import type { MouseEvent } from 'react'
 import { useTranslations } from 'use-intl'
 import { Button } from '@/components/ui/button'
+
+function focusRegionAround(button: HTMLElement) {
+  button.closest<HTMLElement>('[tabindex="-1"]')?.focus({ preventScroll: true })
+}
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   const t = useTranslations('error')
@@ -9,7 +14,13 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
         {message}
       </p>
       {onRetry && (
-        <Button variant="outline" onClick={onRetry}>
+        <Button
+          variant="outline"
+          onClick={(event: MouseEvent<HTMLElement>) => {
+            focusRegionAround(event.currentTarget)
+            onRetry()
+          }}
+        >
           {t('retry')}
         </Button>
       )}
