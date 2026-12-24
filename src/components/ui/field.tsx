@@ -1,3 +1,7 @@
+/**
+ * Label, control and error of a form input. Every input goes in a Field. FieldError also works
+ * alone, for an error of the whole form.
+ */
 import { useMemo } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 

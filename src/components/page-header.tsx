@@ -1,3 +1,4 @@
+/** The title of every page, with an optional description and one action or status. */
 import type { ReactNode } from 'react'
 
 interface PageHeaderProps {

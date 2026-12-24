@@ -9,8 +9,7 @@ madrileno backend template (sibling repo `../madrileno`).
   typecheck breaks after a sync, fix the call sites: the backend routes are the
   source of truth.
 - ALWAYS run `pnpm run typecheck`, `pnpm run lint`, and `pnpm run test` before
-  committing, plus `pnpm run test:stories` after changes in `src/components/`;
-  format with `pnpm run format`.
+  committing; format with `pnpm run format`.
 - NEVER use the JS `Date` global outside `src/api/datetime.ts` (ESLint enforces
   this). Use `Temporal` from `temporal-polyfill`; convert wire values at the
   boundary with `toInstant` / `formatInstant`.
@@ -47,11 +46,12 @@ madrileno backend template (sibling repo `../madrileno`).
 - Blocks bracketed by `// frontend:auction-block-start` / `-end` are demo
   wiring that `scripts/init-project.mjs` strips — keep the markers accurate.
 - UI: this is **shadcn/ui** (base-nova style, built on Base UI), configured in
-  `components.json`. Use the `frontend-build-ui` skill for every change to how
-  the UI looks: pages compose the components in `src/components/`, and the skill
-  shows how to look them up. Files in `src/components/ui/` are vendored (edit
-  freely, lint relaxes react-refresh/label rules there). Forms use the `Field`
-  composition (`Field` + `FieldLabel htmlFor` + control + `FieldError`) and set
+  `components.json`. Read `COMPONENTS.md` before you write any markup: it lists
+  the shared components in `src/components/` that pages are composed of. Use the
+  `frontend-build-ui` skill for every change to how the UI looks. Files in
+  `src/components/ui/` are vendored (edit freely, lint relaxes
+  react-refresh/label rules there). Forms use the `Field` composition
+  (`Field` + `FieldLabel htmlFor` + control + `FieldError`) and set
   `aria-invalid` on the control. Style with tokens (`bg-card`,
   `text-primary`, …), never hard-coded colors, so dark mode and the theme
   palette (`src/styles/tailwind.css`) apply for free.
@@ -61,7 +61,7 @@ madrileno backend template (sibling repo `../madrileno`).
 Use these skills instead of rebuilding the steps from existing features:
 `frontend-use-api` (sync the contract, call an endpoint, handle its errors,
 test it), `frontend-build-ui` (look up the shared components, build a page or
-form from them, add one with its stories).
+form from them, add one).
 
 # Modes
 

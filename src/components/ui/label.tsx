@@ -1,3 +1,4 @@
+/** The text of a form control. Inside Field use FieldLabel. */
 import * as React from 'react'
 
 import { cn } from '@/lib/utils'

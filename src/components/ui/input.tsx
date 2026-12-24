@@ -1,3 +1,4 @@
+/** A text control. Use it inside Field, which gives it a label and an error. */
 import * as React from 'react'
 import { Input as InputPrimitive } from '@base-ui/react/input'
 

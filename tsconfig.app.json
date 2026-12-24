@@ -29,5 +29,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "test", ".storybook/preview.tsx"]
+  "include": ["src", "test"]
 }

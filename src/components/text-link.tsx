@@ -1,3 +1,4 @@
+/** A link to another page of the app. For an action use Button with the link variant. */
 import type { ComponentProps } from 'react'
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'

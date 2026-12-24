@@ -1,3 +1,4 @@
+/** A failed refresh while older data stays on screen. */
 import type { ReactNode } from 'react'
 
 export function StaleNotice({ children }: { children: ReactNode }) {

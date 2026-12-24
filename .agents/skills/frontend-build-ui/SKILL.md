@@ -1,32 +1,30 @@
 ---
 name: frontend-build-ui
-description: Build or change anything the user sees in this app, such as a page, a form, a list, a dialog, styling or a shared component. Looks up the existing components, with their props and examples, before any markup is written, so they are reused instead of rebuilt.
+description: Build or change anything the user sees in this app, such as a page, a form, a list, a dialog, styling or a shared component. Looks up the existing components before any markup is written, so they are reused instead of rebuilt.
 ---
 
 # Build UI
 
-Every shared component in `src/components/` has stories in Storybook that say
-when to use it and show its props.
-
-1. Before editing any file, look up what exists. None of these needs a running
-   Storybook:
+1. Before editing any file, read `COMPONENTS.md`: it lists every shared component
+   and says when to use it. Then find the components that a single feature has
+   kept to itself:
 
    ```sh
-   pnpm exec storybook tools docs list
-   pnpm exec storybook tools docs show --id <id>
    git grep -nE '^(export )?function [A-Z]' -- src/features
    ```
 
-   The last command finds components that a single feature has kept to itself.
-   They have no stories, so read the ones whose name fits.
+   Open the file of each one that fits, to see its props.
+   `src/app/ComponentsPage.tsx` has examples of the shared ones.
 
 2. For each piece of the UI take the first of these that fits:
-   - an existing component, with the props its docs show
+   - an existing component, with the props it has
    - a new variant of an existing component, when the difference is visual and
      other pages could use it
    - a component of another feature: move the part you both need to
-     `src/components/`, give it stories, and use it in both places
-   - a shadcn primitive: `pnpm dlx shadcn@latest add <name>`
+     `src/components/` and use it in both places
+   - a shadcn primitive: `yes n | pnpm dlx shadcn@latest add <name>`, which keeps
+     the files you already have. If the new file imports `cn` from the package
+     `cn`, import it from `@/lib/utils` instead and `pnpm remove cn`
    - a new component in `src/features/<feature>/`
 
    Don't add a prop that only one caller needs: two similar components are
@@ -37,20 +35,18 @@ when to use it and show its props.
    `EmptyState`, `ErrorState` and `StaleNotice`; the `frontend-use-api` skill
    says when each applies.
 
-4. When you add or change a component in `src/components/`, read
-   `pnpm exec storybook skills write-stories` and write `<name>.stories.tsx` next
-   to it. Where that text differs from this skill, this skill wins:
-   - only components in `src/components/` get stories; pages are tested with MSW
-   - when to use the component, and what to use instead, goes in a doc comment on
-     `meta`, not in the component's file. `docs list` shows its first 90
-     characters, so both must fit in them
-   - stories import the component through `@/components/`, because the docs show
-     that import, and use nothing from `src/features/`
-   - accessibility violations fail the test; fix them in the component
+4. When you add or change a component in `src/components/`:
+   - start its file with a `/** … */` comment that says when to use it and what
+     to use instead, then run `pnpm run list-components`
+   - show it on `src/app/ComponentsPage.tsx` in each state that looks different,
+     with nothing from `src/features/`. The page exists only in development
+     (`/dev/components`), so its texts are plain strings, not translation keys
 
 5. End your reply with the components you reused, the ones you added, and for each
    added one why nothing existing fitted.
 
 Done when, after `pnpm run format`, these pass: `pnpm run typecheck`,
-`pnpm run lint`, `pnpm run check-agents`, `pnpm run test`, and
-`pnpm run test:stories` if you touched `src/components/`.
+`pnpm run lint`, `pnpm run check-agents`, `pnpm run test` and, if you touched
+`src/components/` or the theme, `pnpm exec playwright test e2e/components.spec.ts`,
+which checks the page's accessibility in light and dark mode
+(`pnpm exec playwright install chromium` once).

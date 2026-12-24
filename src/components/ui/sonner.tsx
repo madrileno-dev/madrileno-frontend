@@ -1,3 +1,7 @@
+/**
+ * The result of an action: call `toast` from sonner. When data failed to load use ErrorState.
+ * Toaster is already mounted in App.
+ */
 // Swapped from next-themes (this is a Vite app) to the local theme hook.
 import { useTheme } from '@/components/theme'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'

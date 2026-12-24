@@ -2,4 +2,4 @@ dist
 node_modules
 src/contracts
 pnpm-lock.yaml
-storybook-static
+COMPONENTS.md

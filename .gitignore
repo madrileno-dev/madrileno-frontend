@@ -29,9 +29,5 @@ test-results
 playwright-report
 coverage
 
-# Storybook
-storybook-static
-*storybook.log
-
 # vite-plugin-pwa dev service worker output
 dev-dist
