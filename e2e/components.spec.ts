@@ -60,6 +60,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
   })
 }
 
+test('a disabled button that keeps the focus looks disabled', async ({ page }) => {
+  test.skip(prod, 'the page exists only in development')
+  await open(page, 'light')
+  const button = page.getByRole('button', { name: 'Saving…' })
+  await button.focus()
+  await expect(button).toBeFocused()
+  await expect(button).toHaveCSS('opacity', '0.5')
+})
+
 test('the components page is not in a production build', async ({ page }) => {
   test.skip(!prod, 'needs the production build')
   await page.goto('/dev/components')

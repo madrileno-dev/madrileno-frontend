@@ -103,6 +103,9 @@ export default function ComponentsPage() {
             <PlusIcon />
           </Button>
           <Button disabled>Disabled</Button>
+          <Button disabled focusableWhenDisabled>
+            Saving…
+          </Button>
         </div>
       </Example>
       <Example name="TextLink">
