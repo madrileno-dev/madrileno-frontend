@@ -28,7 +28,7 @@ jobs:
       # prefetch failure swallowed, so SSR + hydration wiring is still exercised.
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm exec playwright test e2e/smoke.spec.ts e2e/components.spec.ts
-      - run: pnpm exec playwright test e2e/components.spec.ts
+      - run: pnpm exec playwright test e2e/smoke.spec.ts e2e/components.spec.ts
         env:
           E2E_PROD: '1'
 

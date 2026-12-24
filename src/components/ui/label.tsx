@@ -1,4 +1,4 @@
-/** The text of a form control. Inside Field use FieldLabel. */
+/** The text of a control outside a form, such as a filter. In a form use FieldLabel. */
 import * as React from 'react'
 
 import { cn } from '@/lib/utils'

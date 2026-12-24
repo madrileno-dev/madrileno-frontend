@@ -69,9 +69,10 @@ try {
 if (linked !== target) problems.push(`${link}: must be a symlink to ${target}`)
 
 const { components, text } = listComponents(root)
-for (const { file, description } of components) {
+for (const { file, description, exports } of components) {
   if (description === '')
     problems.push(`${file}: start it with a /** comment */ that says when to use it`)
+  if (exports.length === 0) problems.push(`${file}: export the component by name`)
 }
 const listFile = path.join(root, 'COMPONENTS.md')
 const listed = fs.existsSync(listFile) ? fs.readFileSync(listFile, 'utf-8') : ''
@@ -82,4 +83,6 @@ if (problems.length > 0) {
   for (const problem of problems) console.error(problem)
   process.exit(1)
 }
-console.log(`${skills.length} skill(s) and .agents/workspace.md OK`)
+console.log(
+  `${skills.length} skill(s), ${components.length} component(s) and .agents/workspace.md OK`,
+)

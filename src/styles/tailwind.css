@@ -53,7 +53,7 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.72 0.09 12);
-  --destructive: oklch(0.74 0.17 22.2);
+  --destructive: oklch(0.78 0.145 22.2);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.269 0 0);

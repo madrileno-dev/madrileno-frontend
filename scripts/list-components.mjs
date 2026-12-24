@@ -45,7 +45,8 @@ export function listComponents(root) {
       description: comment
         .replace(/^\s*\*/gm, ' ')
         .replace(/\s+/g, ' ')
-        .trim(),
+        .trim()
+        .replace(/[^.!?]$/, '$&.'),
     }
   })
   const lines = components.map(

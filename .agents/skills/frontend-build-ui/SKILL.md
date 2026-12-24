@@ -10,7 +10,7 @@ description: Build or change anything the user sees in this app, such as a page,
    kept to itself:
 
    ```sh
-   git grep -nE '^(export )?function [A-Z]' -- src/features
+   git grep --untracked -nE '^(export )?function [A-Z]' -- src/features
    ```
 
    Open the file of each one that fits, to see its props.
@@ -31,9 +31,14 @@ description: Build or change anything the user sees in this app, such as a page,
    better than one that serves everybody.
 
 3. In a page, use Tailwind for layout (`flex`, `grid`, `gap-*`). Colours, type
-   and borders come from components. A page that loads data uses `LoadingState`,
-   `EmptyState`, `ErrorState` and `StaleNotice`; the `frontend-use-api` skill
-   says when each applies.
+   and borders come from components, or from the theme's tokens
+   (`text-muted-foreground`) where no component fits. A page that loads data
+   shows, for a query:
+   - `isPending`: `LoadingState`
+   - `isLoadingError`: `ErrorState`, with `onRetry={() => void refetch()}`
+   - loaded, but empty: `EmptyState`
+   - `isRefetchError`, or `isError` in an infinite list: `StaleNotice` above or
+     below the old data
 
 4. When you add or change a component in `src/components/`:
    - start its file with a `/** … */` comment that says when to use it and what

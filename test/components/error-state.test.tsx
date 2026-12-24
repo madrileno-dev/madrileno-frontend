@@ -4,6 +4,16 @@ import { expect, it, vi } from 'vitest'
 import { ErrorState } from '@/components/error-state'
 import { LocaleProvider } from '@/i18n/LocaleProvider'
 
+it('announces the error', () => {
+  render(
+    <LocaleProvider>
+      <ErrorState message="Couldn’t load the orders." />
+    </LocaleProvider>,
+  )
+  expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t load the orders.')
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
+})
+
 it('moves the focus to the region around it on retry, because the button goes away', async () => {
   const onRetry = vi.fn()
   render(

@@ -162,7 +162,7 @@ export default function ComponentsPage() {
           <FieldError>Enter a valid email address</FieldError>
         </Field>
       </Example>
-      <Example name="Label and Input">
+      <Example name="Label and Input outside a form">
         <Label htmlFor="city">City</Label>
         <Input id="city" placeholder="Madrid" />
       </Example>

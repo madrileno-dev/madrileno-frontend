@@ -10,6 +10,7 @@ async function open(page: Page, colorScheme: 'light' | 'dark') {
 }
 
 async function violations(page: Page) {
+  await page.evaluate('Promise.allSettled(document.getAnimations().map((a) => a.finished))')
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   return results.violations
 }
@@ -27,7 +28,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await open(page, colorScheme)
       const trigger = page.getByRole('button', { name: 'Actions' })
       await trigger.press('Enter')
-      await expect(page.getByRole('menu')).toHaveCSS('opacity', '1')
+      await expect(page.getByRole('menu')).toBeVisible()
       expect(await violations(page)).toEqual([])
       await page.keyboard.press('Escape')
       await expect(page.getByRole('menu')).toBeHidden()
@@ -39,10 +40,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
       const trigger = page.getByRole('button', { name: 'Delete order' })
       const dialog = page.getByRole('alertdialog', { name: 'Delete this order?' })
       await trigger.press('Enter')
-      await expect(dialog).toHaveCSS('opacity', '1')
+      await expect(dialog).toBeVisible()
       expect(await violations(page)).toEqual([])
       const cancel = dialog.getByRole('button', { name: 'Cancel' })
       const confirm = dialog.getByRole('button', { name: 'Delete' })
+      await confirm.hover()
+      expect(await violations(page)).toEqual([])
       await expect(cancel).toBeFocused()
       await page.keyboard.press('Tab')
       await expect(confirm).toBeFocused()

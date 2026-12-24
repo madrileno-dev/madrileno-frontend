@@ -1,4 +1,8 @@
-/** Data that could not be loaded. When older data is still on screen use StaleNotice. */
+/**
+ * Data that could not be loaded. When older data is still on screen use StaleNotice. A retry
+ * moves the focus to the closest element around it with `tabIndex={-1}`: the page's main,
+ * unless a section has its own.
+ */
 import type { MouseEvent } from 'react'
 import { useTranslations } from 'use-intl'
 import { Button } from '@/components/ui/button'

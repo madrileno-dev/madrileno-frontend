@@ -252,18 +252,18 @@ typed client, routing, tests, SSR opt-in. After running the backend's own
 
 ## Scripts
 
-| Script                                   | What                                                                                          |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `dev` / `build` / `preview`              | SPA (default)                                                                                 |
-| `dev:ssr` / `build:ssr` / `preview:ssr`  | SSR opt-in                                                                                    |
-| `typecheck` / `lint` / `format` / `test` | the gate (all run in CI)                                                                      |
-| `e2e` / `e2e:prod`                       | Playwright smoke vs the dev / built production SSR server (needs the live backend; not in CI) |
-| `smoke:docker`                           | build + run the SSR image, verify healthz, SSR HTML and the container healthcheck             |
-| `sync-contracts`                         | vendor the backend-generated contract                                                         |
-| `list-components`                        | write `COMPONENTS.md` from the comments in `src/components/`                                  |
-| `check-agents`                           | check the agent skills, `.agents/workspace.md`, the `.claude/skills` link and `COMPONENTS.md` |
-| `generate-pwa-assets`                    | rasterize `public/pwa-icon.svg` into the PWA icon PNGs (also runs in `build`)                 |
-| `init-project`                           | strip the demo for a fresh project                                                            |
+| Script                                   | What                                                                                                       |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `dev` / `build` / `preview`              | SPA (default)                                                                                              |
+| `dev:ssr` / `build:ssr` / `preview:ssr`  | SSR opt-in                                                                                                 |
+| `typecheck` / `lint` / `format` / `test` | the gate (all run in CI)                                                                                   |
+| `e2e` / `e2e:prod`                       | Playwright vs the dev / built production SSR server (`auctions.spec.ts` needs the live backend; not in CI) |
+| `smoke:docker`                           | build + run the SSR image, verify healthz, SSR HTML and the container healthcheck                          |
+| `sync-contracts`                         | vendor the backend-generated contract                                                                      |
+| `list-components`                        | write `COMPONENTS.md` from the comments in `src/components/`                                               |
+| `check-agents`                           | check the agent skills, `.agents/workspace.md`, the `.claude/skills` link and `COMPONENTS.md`              |
+| `generate-pwa-assets`                    | rasterize `public/pwa-icon.svg` into the PWA icon PNGs (also runs in `build`)                              |
+| `init-project`                           | strip the demo for a fresh project                                                                         |
 
 ## License
 
