@@ -10,7 +10,9 @@ async function open(page: Page, colorScheme: 'light' | 'dark') {
 }
 
 async function violations(page: Page) {
-  await page.evaluate('Promise.allSettled(document.getAnimations().map((a) => a.finished))')
+  await page.evaluate(
+    'Promise.allSettled(document.getAnimations().filter((a) => a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished))',
+  )
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   return results.violations
 }
