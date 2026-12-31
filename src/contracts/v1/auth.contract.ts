@@ -50,6 +50,14 @@ export const v1Auth = {
           status: 503,
           data: errorSchema.extend({type: z.enum(["result:provider-unavailable"]).describe("A URI reference identifying the problem type")})
         },
+        'result:provider-unreachable': {
+          status: 503,
+          data: errorSchema.extend({type: z.enum(["result:provider-unreachable"]).describe("A URI reference identifying the problem type")})
+        },
+        'result:rate-limited': {
+          status: 429,
+          data: errorSchema.extend({type: z.enum(["result:rate-limited"]).describe("A URI reference identifying the problem type")})
+        },
         'result:user-blocked': {
           status: 423,
           data: errorSchema.extend({type: z.enum(["result:user-blocked"]).describe("A URI reference identifying the problem type")})
@@ -93,6 +101,10 @@ export const v1Auth = {
           'result:invalid-token': {
             status: 401,
             data: errorSchema.extend({type: z.enum(["result:invalid-token"]).describe("A URI reference identifying the problem type")})
+          },
+          'result:provider-unreachable': {
+            status: 503,
+            data: errorSchema.extend({type: z.enum(["result:provider-unreachable"]).describe("A URI reference identifying the problem type")})
           },
           'result:unknown-provider': {
             status: 404,
