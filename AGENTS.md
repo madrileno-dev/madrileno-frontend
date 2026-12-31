@@ -55,6 +55,8 @@ madrileno backend template (sibling repo `../madrileno`).
   `aria-invalid` on the control. Style with tokens (`bg-card`,
   `text-primary`, …), never hard-coded colors, so dark mode and the theme
   palette (`src/styles/tailwind.css`) apply for free.
+- Later changes of the template that this project was made from come over as the
+  README's "Updating from the template" describes.
 
 # Procedures
 
