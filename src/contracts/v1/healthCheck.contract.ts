@@ -1,5 +1,5 @@
 import { oc } from "@orpc/contract";
-import { healthCheckDtoSchema } from "./healthCheck.schemas";
+import { healthCheckDtoSchema, readinessDtoSchema } from "./healthCheck.schemas";
 
 export const v1HealthCheck = {
   get: oc
@@ -12,5 +12,18 @@ export const v1HealthCheck = {
       successStatus: 200,
       inputStructure: 'detailed'
     })
-    .output(healthCheckDtoSchema)
+    .output(healthCheckDtoSchema),
+  readiness: {
+    get: oc
+      .route({
+        method: 'GET',
+        path: '/v1/health-check/readiness',
+        summary: 'Reports whether this instance can serve requests',
+        description: 'Readiness probe for load balancers and orchestrators — answers 503 when the last check of Postgres, run every couple of seconds in the background, failed or is too old. No authentication.',
+        tags: ['Health Check'],
+        successStatus: 200,
+        inputStructure: 'detailed'
+      })
+      .output(readinessDtoSchema)
+  }
 };

@@ -3,7 +3,7 @@ import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { tokenStore } from '@/features/auth/tokenStore'
+import { registerAuthTokenProvider, tokenStore } from '@/features/auth/tokenStore'
 import { server } from '../../mswServer'
 import { renderApp } from '../../renderApp'
 import {
@@ -11,6 +11,7 @@ import {
   auctionFixture,
   auctionsPageFixture,
   bidsPageFixture,
+  accountDeletedProblem,
   bidTooLowProblem,
   detailHandler,
   listHandler,
@@ -230,6 +231,31 @@ describe('auction detail', () => {
     expect(
       await screen.findByText(/someone got there first. The minimum is now €300.00/i),
     ).toBeInTheDocument()
+  })
+
+  it('says the account is gone when a deleted account bids, and ends the session', async () => {
+    registerAuthTokenProvider()
+    tokenStore.set({ jwt: 'jwt', refreshToken: AUCTION_ID, email: 'deleted@example.com' })
+    server.use(
+      detailHandler,
+      http.get(`*/v1/auctions/${AUCTION_ID}/bids`, () =>
+        HttpResponse.json(bidsPageFixture([], false)),
+      ),
+      http.post(`*/v1/auctions/${AUCTION_ID}/bids`, () =>
+        HttpResponse.json(accountDeletedProblem, { status: 401 }),
+      ),
+      http.post('*/v1/auth/refresh-token', () =>
+        HttpResponse.json({ status: 401 }, { status: 401 }),
+      ),
+    )
+    renderApp(`/auctions/${AUCTION_ID}`)
+
+    await userEvent.type(await screen.findByLabelText(/your bid/i), '200')
+    await userEvent.click(screen.getByRole('button', { name: /place bid/i }))
+
+    expect(await screen.findByText('This account no longer exists.')).toBeInTheDocument()
+    expect(tokenStore.get()).toBeNull()
+    expect(screen.queryByLabelText(/your bid/i)).not.toBeInTheDocument()
   })
 
   function rejectedBidAfter(

@@ -34,6 +34,10 @@ export const v1Auctions = {
     }))
     .output(auctionDtoSchema)
     .errors({
+      'result:account-deleted': {
+        status: 401,
+        data: errorSchema.extend({type: z.enum(["result:account-deleted"]).describe("A URI reference identifying the problem type")})
+      },
       'result:invalid-window': {
         status: 400,
         data: errorSchema.extend({type: z.enum(["result:invalid-window"]).describe("A URI reference identifying the problem type")})
@@ -132,6 +136,10 @@ export const v1Auctions = {
         }))
         .output(bidDtoSchema)
         .errors({
+          'result:account-deleted': {
+            status: 401,
+            data: errorSchema.extend({type: z.enum(["result:account-deleted"]).describe("A URI reference identifying the problem type")})
+          },
           'result:already-highest-bidder': {
             status: 409,
             data: errorSchema.extend({type: z.enum(["result:already-highest-bidder"]).describe("A URI reference identifying the problem type")})
@@ -385,13 +393,19 @@ export const v1Auctions = {
           method: 'GET',
           path: '/v1/auctions/{auctionId}/stream',
           summary: 'Live event stream for one auction (WebSocket)',
-          description: 'Live event stream for a single auction over WebSocket — same wire format as `/v1/auctions/stream`,\nbut only `AuctionCreated`/`BidPlaced`/`AuctionCancelled`/`AuctionClosed` events for this `auctionId`.\n\nOpenAPI 3.x does not model WebSockets; this entry exists for discoverability only. A plain GET\n(no `Upgrade` header) returns 426 Upgrade Required with the body `Upgrade required for WebSocket communication.`',
+          description: 'Live event stream for a single auction over WebSocket — same wire format as `/v1/auctions/stream`,\nbut only `AuctionCreated`/`BidPlaced`/`AuctionCancelled`/`AuctionClosed` events for this `auctionId`.\n\nOpenAPI 3.x does not model WebSockets; this entry exists for discoverability only. A plain GET\n(no `Upgrade` header) returns 426 Upgrade Required with the error type `rejection:expected-web-socket-request`.',
           tags: ['Auctions'],
           inputStructure: 'detailed'
         })
         .input(z.object({
           params: z.object({auctionId: z.uuid()})
         }))
+        .errors({
+          'rejection:expected-web-socket-request': {
+            status: 426,
+            data: errorSchema.extend({type: z.enum(["rejection:expected-web-socket-request"]).describe("A URI reference identifying the problem type")})
+          }
+        })
     }
   },
   stream: {
@@ -400,9 +414,15 @@ export const v1Auctions = {
         method: 'GET',
         path: '/v1/auctions/stream',
         summary: 'Live auction event stream (WebSocket)',
-        description: 'Live auction event stream over WebSocket — the firehose (every auction).\n\nConnect with a WebSocket client to receive a JSON frame per event. Wire format:\n`{"kind": "...", "data": {...}}` where `kind` is one of `AuctionCreated`, `BidPlaced`,\n`AuctionCancelled`, `AuctionClosed` and `data` is the per-variant flat DTO. See\n`docs/adding-a-module.md` for the wire shapes.\n\nFor a single auction\'s events, connect to `/v1/auctions/{auctionId}/stream` instead.\n\nOpenAPI 3.x does not model WebSockets; this entry exists for discoverability only.\nA WebSocket upgrade request returns 101 Switching Protocols and starts streaming.\nA plain GET (no `Upgrade` header) returns 426 Upgrade Required with the body\n`Upgrade required for WebSocket communication.` — documented below.',
+        description: 'Live auction event stream over WebSocket — the firehose (every auction).\n\nConnect with a WebSocket client to receive a JSON frame per event. Wire format:\n`{"kind": "...", "data": {...}}` where `kind` is one of `AuctionCreated`, `BidPlaced`,\n`AuctionCancelled`, `AuctionClosed` and `data` is the per-variant flat DTO. See\n`docs/websockets.md` for the wire shapes.\n\nFor a single auction\'s events, connect to `/v1/auctions/{auctionId}/stream` instead.\n\nOpenAPI 3.x does not model WebSockets; this entry exists for discoverability only.\nA WebSocket upgrade request returns 101 Switching Protocols and starts streaming.\nA plain GET (no `Upgrade` header) returns 426 Upgrade Required with the error type\n`rejection:expected-web-socket-request` — documented below.',
         tags: ['Auctions'],
         inputStructure: 'detailed'
+      })
+      .errors({
+        'rejection:expected-web-socket-request': {
+          status: 426,
+          data: errorSchema.extend({type: z.enum(["rejection:expected-web-socket-request"]).describe("A URI reference identifying the problem type")})
+        }
       })
   }
 };

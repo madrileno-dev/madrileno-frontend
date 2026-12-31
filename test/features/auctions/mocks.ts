@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw'
+import type { ErrorType } from '@/contracts/schemas'
 import type { BidTooLowExtensionError } from '@/contracts/v1/auctions.schemas'
 import type { Auction, AuctionsPage, BidsPage } from '@/features/auctions/queries'
 
@@ -43,6 +44,12 @@ export function bidsPageFixture(ids: readonly string[], hasMore: boolean, offset
       createdAt: '2026-06-15T10:00:00Z',
     })),
   }
+}
+
+export const accountDeletedProblem: ErrorType = {
+  type: 'result:account-deleted',
+  status: 401,
+  title: 'This account no longer exists',
 }
 
 export const bidTooLowProblem: BidTooLowExtensionError = {
