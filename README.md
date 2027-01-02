@@ -261,19 +261,15 @@ change both.
 to which you have looked at its changes (`ref=`), at first the one you started
 from. Commit it. The template keeps changing, and the backend's
 [updating-from-upstream guide](https://github.com/madrileno-dev/madrileno/blob/main/docs/updating-from-upstream.md)
-says how those changes come over, one commit at a time. Its script merges them
-into this app too, run from the backend:
-
-```bash
-git clone https://github.com/madrileno-dev/madrileno-frontend ../madrileno-frontend-template
-./scripts/port-template.scala ../my-project-frontend ../madrileno-frontend-template <commit> scripts/ src/api/ src/lib/
-```
+says how those changes come over: this app's init script makes a project from
+the template twice, as it was at the pin and as it is now, and git merges the
+difference into yours.
 
 - **Merge** `scripts/`, `src/api/`, `src/lib/`, their tests and the configuration.
-- **Port screens and components by hand.** Yours differ from the template's on
-  purpose, so compare what they do, not the files: where the focus goes, what a
-  screen reader announces, contrast in both themes, and what shows while
-  something loads, fails or is out of date.
+- **Port screens and components by hand** where the merge has a conflict. Yours
+  differ from the template's on purpose, so compare what they do, not the files:
+  where the focus goes, what a screen reader announces, contrast in both themes,
+  and what shows while something loads, fails or is out of date.
 - **Generate again**, never merge: the contract (`sync-contracts`) and
   `COMPONENTS.md` (`list-components`).
 
