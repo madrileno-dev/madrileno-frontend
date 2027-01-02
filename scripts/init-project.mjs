@@ -1,10 +1,32 @@
 #!/usr/bin/env node
 // Remove the wine-auction demo and leave a runnable shell (login + placeholder home).
 // Usage: node scripts/init-project.mjs [name]
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 
 const name = process.argv[2]
+
+const PIN = '.madrileno-ref'
+const TEMPLATE = 'https://github.com/madrileno-dev/madrileno-frontend.git'
+
+const git = (...args) => {
+  try {
+    return execFileSync('git', args, {
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+  } catch {
+    return ''
+  }
+}
+
+const startedFrom = git('rev-parse', 'HEAD')
+if (startedFrom && !fs.existsSync(PIN))
+  fs.writeFileSync(
+    PIN,
+    `repo=${git('remote', 'get-url', 'origin') || TEMPLATE}\nref=${startedFrom}\n`,
+  )
 
 const auctionsDir = path.join('src', 'features', 'auctions')
 const deletedDemo = fs.existsSync(auctionsDir)
@@ -94,6 +116,11 @@ if (licenseDeleted)
 console.log(`Stripped auction blocks from ${stripped} file(s)`)
 console.log(`Pruned the auction namespace from ${prunedLocales} locale catalog(s)`)
 if (name) console.log(`Renamed package to ${name}-frontend`)
+console.log(
+  fs.existsSync(PIN)
+    ? `${PIN} names the template commit this project started from: commit it`
+    : `Not a git clone, so ${PIN} is missing: later template changes need it (see README.md)`,
+)
 console.log()
 console.log('Next:')
 console.log('  pnpm run typecheck && pnpm run lint && pnpm run test   # should all be green')
